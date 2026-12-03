@@ -15,6 +15,7 @@ vim.filetype.add({
     js = "javascript",
     jsx = "javascriptreact",
     mdx = "markdown",
+    qml = "qml",
   },
 })
 
@@ -79,6 +80,18 @@ cmp.setup.filetype({ "css", "scss", "less" }, {
     { name = "luasnip", keyword_length = 1 },
   }, {
     { name = "buffer", keyword_length = 3 },
+  }),
+})
+
+cmp.setup.filetype({ "qml", "qmljs" }, {
+  completion = {
+    keyword_length = 1,
+  },
+  sources = cmp.config.sources({
+    { name = "nvim_lsp", keyword_length = 1 },
+    { name = "luasnip", keyword_length = 1 },
+  }, {
+    { name = "buffer", keyword_length = 2 },
   }),
 })
 
@@ -236,6 +249,22 @@ local server_configs = {
     filetypes = { "cmake" },
     cmd = { "cmake-language-server" },
   },
+  {
+    name = "qmlls",
+    filetypes = { "qml", "qmljs" },
+    cmd = function()
+      local qmlls = vim.fn.exepath("qmlls")
+      if qmlls ~= "" then
+        return { qmlls, "-E" }
+      end
+      local qt6_qmlls = "/usr/lib64/qt6/bin/qmlls"
+      if vim.fn.executable(qt6_qmlls) == 1 then
+        return { qt6_qmlls, "-E" }
+      end
+      return { "qmlls", "-E" }
+    end,
+    root_markers = { ".qmlls.ini", "CMakeLists.txt", ".git" },
+  },
 }
 
 local enabled_servers = {}
@@ -259,6 +288,14 @@ for _, server in ipairs(server_configs) do
 
   if server.settings then
     config.settings = server.settings
+  end
+
+  if server.init_options then
+    config.init_options = server.init_options
+  end
+
+  if server.root_markers then
+    config.root_markers = server.root_markers
   end
 
   vim.lsp.config(server.name, config)

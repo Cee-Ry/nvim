@@ -96,6 +96,7 @@ require("lazy").setup({
           "cmake",
           "dockerfile",
           "sql",
+          "qmljs",
         },
         sync_install = true,
         auto_install = true,
@@ -188,6 +189,11 @@ require("lazy").setup({
       ls.add_snippets("javascriptreact", dom_snippets)
       ls.add_snippets("typescript", dom_snippets)
       ls.add_snippets("typescriptreact", dom_snippets)
+
+      -- Load custom QML keyword and component snippets
+      local qml_snippets = require("snippets.qml")
+      ls.add_snippets("qml", qml_snippets)
+      ls.add_snippets("qmljs", qml_snippets)
     end,
   },
   {
