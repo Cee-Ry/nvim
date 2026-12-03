@@ -150,6 +150,41 @@ local server_configs = {
     name = "ts_ls",
     filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "jsx", "tsx" },
     cmd = { "typescript-language-server", "--stdio" },
+    init_options = {
+      hostInfo = "neovim",
+      preferences = {
+        includeCompletionsForModuleExports = true,
+        includeCompletionsWithSnippetText = true,
+        includeCompletionsWithInsertText = true,
+      },
+    },
+    settings = {
+      javascript = {
+        suggest = {
+          autoImports = true,
+          completeFunctionCalls = true,
+        },
+        -- Implicit project config: provides DOM types even without jsconfig.json
+        implicitProjectConfig = {
+          checkJs = false,
+          experimentalDecorators = true,
+          module = "ESNext",
+          target = "ES2020",
+        },
+      },
+      typescript = {
+        suggest = {
+          autoImports = true,
+          completeFunctionCalls = true,
+        },
+        implicitProjectConfig = {
+          checkJs = false,
+          experimentalDecorators = true,
+          module = "ESNext",
+          target = "ES2020",
+        },
+      },
+    },
   },
   {
     name = "dartls",

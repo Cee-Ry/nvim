@@ -146,7 +146,7 @@ require("lazy").setup({
     config = function()
       require("mason").setup()
       require("mason-lspconfig").setup({
-        ensure_installed = { "html", "cssls" },
+        ensure_installed = { "html", "cssls", "ts_ls" },
         automatic_enable = { "html", "cssls" },
       })
     end,
@@ -179,7 +179,15 @@ require("lazy").setup({
     event = "InsertEnter",
     dependencies = { "rafamadriz/friendly-snippets" },
     config = function()
+      local ls = require("luasnip")
       require("luasnip.loaders.from_vscode").lazy_load()
+
+      -- Load custom DOM snippets for JS/TS filetypes
+      local dom_snippets = require("snippets.javascript-dom")
+      ls.add_snippets("javascript", dom_snippets)
+      ls.add_snippets("javascriptreact", dom_snippets)
+      ls.add_snippets("typescript", dom_snippets)
+      ls.add_snippets("typescriptreact", dom_snippets)
     end,
   },
   {
