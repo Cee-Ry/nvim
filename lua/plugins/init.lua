@@ -45,4 +45,28 @@ return {
 			},
 		},
 	},
+	{
+		"lewis6991/gitsigns.nvim",
+		event = { "BufReadPre", "BufNewFile" },
+		opts = {},
+		config = function(_, opts)
+			local function set_highlights()
+				vim.api.nvim_set_hl(0, "GitSignsAdd", { fg = "#98c379", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "GitSignsChange", { fg = "#61afef", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "GitSignsDelete", { fg = "#e06c75", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "GitSignsTopdelete", { fg = "#e06c75", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "GitSignsChangedelete", { fg = "#61afef", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "GitSignsUntracked", { fg = "#98c379", bg = "NONE" })
+			end
+
+			require("gitsigns").setup(opts)
+			set_highlights()
+
+			local group = vim.api.nvim_create_augroup("UserGitSignsHighlights", { clear = true })
+			vim.api.nvim_create_autocmd("ColorScheme", {
+				group = group,
+				callback = set_highlights,
+			})
+		end,
+	},
 }
