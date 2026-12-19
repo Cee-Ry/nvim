@@ -69,4 +69,14 @@ return {
 			})
 		end,
 	},
+	{
+		"folke/which-key.nvim",
+		event = "VeryLazy",
+		opts = {
+			delay = 300,
+			spec = {
+				{ "<leader>t", group = "theme / toggle" },
+			},
+		},
+	},
 }

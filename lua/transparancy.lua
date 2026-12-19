@@ -70,7 +70,7 @@ end
 
 function M.disable()
 	vim.g.transparency = false
-	vim.cmd.colorscheme(vim.g.colors_name or "default")
+	vim.cmd.colorscheme(vim.g.selected_colorscheme or vim.g.colors_name or "default")
 end
 
 function M.toggle()
