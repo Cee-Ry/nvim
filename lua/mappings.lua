@@ -4,6 +4,132 @@ map("n", "<leader>tt", function()
 	require("transparancy").toggle()
 end, { noremap = true, silent = true, desc = "Toggle Background Transparency" })
 
-map("n", "<C-n>", "<cmd>NvimTreeToggle<CR>", { noremap = true, silent = true, desc = "Toggle NvimTree" })
-
 map("n", "<leader>th", "<cmd>Telescope colorscheme<CR>", { noremap = true, silent = true, desc = "Select Theme" })
+
+-- Shared NvimTree across all tabs
+local function tree_win_in_tab(tab)
+	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+		if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "NvimTree" then
+			return win
+		end
+	end
+	return nil
+end
+
+local function other_win_in_tab(tab, exclude)
+	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+		if win ~= exclude then
+			return win
+		end
+	end
+	return nil
+end
+
+local function set_tree_all(open)
+	local cur_tab = vim.api.nvim_get_current_tabpage()
+	local cur_win = vim.api.nvim_get_current_win()
+
+	for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+		local tree_win = tree_win_in_tab(tab)
+		if open and not tree_win then
+			local focus = vim.api.nvim_tabpage_get_win(tab)
+			vim.api.nvim_set_current_tabpage(tab)
+			vim.cmd("NvimTreeOpen")
+			if vim.api.nvim_win_is_valid(focus) then
+				vim.api.nvim_set_current_win(focus)
+			end
+		elseif not open and tree_win then
+			local focus = other_win_in_tab(tab, tree_win) or vim.api.nvim_tabpage_get_win(tab)
+			vim.api.nvim_set_current_tabpage(tab)
+			vim.api.nvim_set_current_win(tree_win)
+			vim.cmd("NvimTreeClose")
+			if vim.api.nvim_win_is_valid(focus) then
+				vim.api.nvim_set_current_win(focus)
+			end
+		end
+	end
+
+	vim.api.nvim_set_current_tabpage(cur_tab)
+	if vim.api.nvim_win_is_valid(cur_win) then
+		vim.api.nvim_set_current_win(cur_win)
+	end
+end
+
+local function toggle_tree()
+	set_tree_all(tree_win_in_tab(vim.api.nvim_get_current_tabpage()) == nil)
+end
+
+map("n", "<C-n>", toggle_tree, { noremap = true, silent = true, desc = "Toggle NvimTree" })
+
+local function new_tab()
+	local tree_open = tree_win_in_tab(vim.api.nvim_get_current_tabpage()) ~= nil
+	vim.cmd("tabnew")
+	if tree_open then
+		vim.cmd("NvimTreeOpen")
+		vim.cmd("wincmd p")
+	end
+end
+
+map("n", "<leader>n", new_tab, { noremap = true, silent = true, desc = "New Tab" })
+
+-- Navigate through tabs
+map("n", "<A-Tab>", "<cmd>tabnext<CR>", { noremap = true, silent = true, desc = "Next Tab" })
+map("t", "<A-Tab>", "<cmd>tabnext<CR>", { noremap = true, silent = true, desc = "Next Tab" })
+
+-- Window navigation
+map("n", "<C-h>", "<C-w>h", { noremap = true, silent = true, desc = "Go to Left Window" })
+map("n", "<C-l>", "<C-w>l", { noremap = true, silent = true, desc = "Go to Right Window" })
+map("t", "<C-h>", "<C-\\><C-n><C-w>h", { noremap = true, silent = true, desc = "Go to Left Window" })
+map("t", "<C-l>", "<C-\\><C-n><C-w>l", { noremap = true, silent = true, desc = "Go to Right Window" })
+
+-- Floating terminal toggle
+local float_buf = nil
+local float_win = nil
+
+local function toggle_float_term()
+	if float_win and vim.api.nvim_win_is_valid(float_win) then
+		vim.api.nvim_win_hide(float_win)
+		return
+	end
+
+	if not (float_buf and vim.api.nvim_buf_is_valid(float_buf)) then
+		float_buf = vim.api.nvim_create_buf(false, true)
+		vim.bo[float_buf].bufhidden = "hide"
+	end
+
+	local width = math.floor(vim.o.columns * 0.5)
+	local height = math.floor(vim.o.lines * 0.5)
+	float_win = vim.api.nvim_open_win(float_buf, true, {
+		relative = "editor",
+		row = math.floor((vim.o.lines - height) / 2),
+		col = math.floor((vim.o.columns - width) / 2),
+		width = width,
+		height = height,
+		style = "minimal",
+		border = "rounded",
+	})
+
+	if vim.b[float_buf].terminal_job_id == nil then
+		vim.fn.termopen(vim.o.shell)
+	end
+
+	vim.cmd("startinsert")
+end
+
+map({ "n", "t" }, "<A-t>", toggle_float_term, { noremap = true, silent = true, desc = "Toggle Floating Terminal" })
+
+-- Vertical split
+map("n", "<leader>v", "<cmd>vsplit<CR>", { noremap = true, silent = true, desc = "Vertical Split" })
+
+-- Telescope shortcuts (copied from reference config)
+map("n", "<leader>fr", function()
+	require("telescope.builtin").oldfiles()
+end, { desc = "Recent Files" })
+
+map("n", "<leader>fp", function()
+	require("telescope").extensions.projects.projects({})
+end, { desc = "Find Projects" })
+
+map("n", "<leader>fc", function()
+	require("telescope.builtin").find_files({ cwd = vim.fn.stdpath("config") })
+end, { desc = "Configuration" })
