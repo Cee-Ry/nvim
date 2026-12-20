@@ -65,8 +65,59 @@ local function set_tree_all(open)
 	end
 end
 
+local function find_dashboard()
+	for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+		for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+			local buf = vim.api.nvim_win_get_buf(win)
+			if vim.b[buf].snacks_main then
+				return { buf = buf, tab = tab }
+			end
+		end
+	end
+	return nil
+end
+
+local dashboard_tab = nil
+
 local function toggle_tree()
-	set_tree_all(tree_win_in_tab(vim.api.nvim_get_current_tabpage()) == nil)
+	local opening = tree_win_in_tab(vim.api.nvim_get_current_tabpage()) == nil
+
+	if opening then
+		local dash = find_dashboard()
+		if dash then
+			-- Delete the dashboard before the tree resizes the window, so it does not render at a bad size.
+			dashboard_tab = dash.tab
+			vim.api.nvim_buf_delete(dash.buf, { force = true })
+		end
+	end
+
+	set_tree_all(opening)
+
+	-- Bring the dashboard back at full size after the tree closes.
+	if not opening and dashboard_tab then
+		local tab = dashboard_tab
+		dashboard_tab = nil
+		vim.schedule(function()
+			if not vim.api.nvim_tabpage_is_valid(tab) then
+				return
+			end
+			if vim.api.nvim_get_current_tabpage() ~= tab then
+				return
+			end
+			-- Do not cover an open file. Only restore the dashboard over an empty buffer.
+			local buf = vim.api.nvim_get_current_buf()
+			if
+				vim.api.nvim_buf_get_name(buf) ~= ""
+				or vim.bo[buf].filetype ~= ""
+				or vim.bo[buf].buftype ~= ""
+			then
+				return
+			end
+			pcall(function()
+				require("snacks").dashboard.open()
+			end)
+		end)
+	end
 end
 
 map("n", "<C-n>", toggle_tree, { noremap = true, silent = true, desc = "Toggle NvimTree" })
