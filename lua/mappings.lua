@@ -50,8 +50,18 @@ local function set_tree_all(open)
 	end
 
 	vim.api.nvim_set_current_tabpage(cur_tab)
-	if vim.api.nvim_win_is_valid(cur_win) then
+	if open then
+		local tree_win = tree_win_in_tab(cur_tab)
+		if tree_win then
+			vim.api.nvim_set_current_win(tree_win)
+		end
+	elseif vim.api.nvim_win_is_valid(cur_win) then
 		vim.api.nvim_set_current_win(cur_win)
+	else
+		local win = vim.api.nvim_tabpage_get_win(cur_tab)
+		if vim.api.nvim_win_is_valid(win) then
+			vim.api.nvim_set_current_win(win)
+		end
 	end
 end
 
