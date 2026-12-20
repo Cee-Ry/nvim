@@ -27,3 +27,15 @@ elif has dnf; then
     sudo dnf install -y python3-pip
     pip install img2art
 fi
+
+info "Installing Clangd..."
+if has dnf; then
+    sudo dnf install -y clangd 
+fi
+
+if has npm; then
+    npm install -g bash-language-server typescript typescript-language-server vscode-langservers-extracted
+    if has dnf; then
+        sudo dnf install -y npm
+    fi
+fi
