@@ -43,6 +43,12 @@ return {
 				},
 			})
 
+			-- Go (copied from reference config)
+			vim.lsp.config("gopls", {
+				filetypes = { "go", "gomod", "gowork", "gotmpl" },
+				root_markers = { "go.work", "go.mod", ".git" },
+			})
+
 			-- Only enable a server if its program is installed on this machine.
 			local servers = {
 				clangd = "clangd",
@@ -50,6 +56,7 @@ return {
 				ts_ls = "typescript-language-server",
 				html = "vscode-html-language-server",
 				cssls = "vscode-css-language-server",
+				gopls = "gopls",
 			}
 
 			for name, bin in pairs(servers) do
@@ -58,6 +65,23 @@ return {
 				end
 			end
 		end,
+	},
+	{
+		-- Go plugin (copied from reference config).
+		"ray-x/go.nvim",
+		dependencies = {
+			"ray-x/guihua.lua",
+			"neovim/nvim-lspconfig",
+			"nvim-treesitter/nvim-treesitter",
+		},
+		config = function()
+			require("go").setup({
+				lsp_codelens = false,
+			})
+		end,
+		event = { "CmdlineEnter" },
+		ft = { "go", "gomod" },
+		build = "go install golang.org/x/tools/gopls@latest",
 	},
 	{
 		-- Autocompletion menu: LSP items, snippets, file paths and words from the buffer.
