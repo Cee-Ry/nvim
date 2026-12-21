@@ -178,7 +178,7 @@ local function toggle_float_term()
 		local job = vim.b[buf].terminal_job_id
 		local last, stable = "", 0
 		local timer = vim.uv.new_timer()
-		timer:start(200, 200, vim.schedule_wrap(function()
+		timer:start(50, 50, vim.schedule_wrap(function()
 			if not vim.api.nvim_buf_is_valid(buf) then
 				timer:stop()
 				timer:close()
@@ -187,8 +187,8 @@ local function toggle_float_term()
 			local lines = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
 			if lines ~= "" and lines == last then
 				stable = stable + 1
-				-- The output did not change for about 600 ms, so the shell is ready.
-				if stable >= 3 then
+				-- The output did not change for about 250 ms, so the shell is ready.
+				if stable >= 5 then
 					timer:stop()
 					timer:close()
 					if vim.fn.jobwait({ job }, 0)[1] == -1 then
