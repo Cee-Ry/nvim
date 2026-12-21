@@ -172,6 +172,34 @@ local function toggle_float_term()
 
 	if vim.b[float_buf].terminal_job_id == nil then
 		vim.fn.termopen(vim.o.shell)
+
+		-- Clear the screen after the shell has loaded, so the fastfetch banner is removed.
+		local buf = float_buf
+		local job = vim.b[buf].terminal_job_id
+		local last, stable = "", 0
+		local timer = vim.uv.new_timer()
+		timer:start(200, 200, vim.schedule_wrap(function()
+			if not vim.api.nvim_buf_is_valid(buf) then
+				timer:stop()
+				timer:close()
+				return
+			end
+			local lines = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+			if lines ~= "" and lines == last then
+				stable = stable + 1
+				-- The output did not change for about 600 ms, so the shell is ready.
+				if stable >= 3 then
+					timer:stop()
+					timer:close()
+					if vim.fn.jobwait({ job }, 0)[1] == -1 then
+						vim.api.nvim_chan_send(job, "clear\r")
+					end
+				end
+			else
+				last = lines
+				stable = 0
+			end
+		end))
 	end
 
 	vim.cmd("startinsert")
